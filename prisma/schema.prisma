@@ -1,0 +1,68 @@
+// prisma/schema.prisma
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+// ----------------------
+// DOMAIN: Users
+// ----------------------
+model User {
+    id        String   @id @default(uuid())
+    email     String   @unique
+    name      String
+    password  String
+    role      UserRole @default(USER)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    tasks    Task[]    @relation("UserTasks")
+    projects Project[] @relation("UserProjects")
+}
+
+enum UserRole {
+    USER
+    ADMIN
+}
+
+// ----------------------
+// DOMAIN: Projects
+// ----------------------
+model Project {
+    id          String   @id @default(uuid())
+    name        String
+    description String?
+    ownerId     String
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    owner User   @relation("UserProjects", fields: [ownerId], references: [id])
+    tasks Task[] @relation("ProjectTasks")
+}
+
+// ----------------------
+// DOMAIN: Tasks
+// ----------------------
+model Task {
+    id          String     @id @default(uuid())
+    title       String
+    description String?
+    status      TaskStatus @default(TODO)
+    assigneeId  String?
+    projectId   String?
+    createdAt   DateTime   @default(now())
+    updatedAt   DateTime   @updatedAt
+
+    assignee User?    @relation("UserTasks", fields: [assigneeId], references: [id])
+    project  Project? @relation("ProjectTasks", fields: [projectId], references: [id])
+}
+
+enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    DONE
+}
