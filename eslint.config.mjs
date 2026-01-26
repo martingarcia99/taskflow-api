@@ -21,5 +21,11 @@ export default defineConfig([
       ...tsPlugin.configs.recommended.rules,
       ...prettierPlugin.configs.recommended.rules,
     },
+    "prettier/prettier": [
+        "error",
+        {
+          endOfLine: "auto",
+        },
+    ]
   },
 ]);
